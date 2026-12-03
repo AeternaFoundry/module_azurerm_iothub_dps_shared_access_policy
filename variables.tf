@@ -26,6 +26,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.iothub_dps_shared_access_policies : (
+        can(regex("[a-zA-Z0-9!._-]{1,64}", v.name))
+      )
+    ])
+    error_message = "must not be empty, and must not exceed 64 characters in length, and can only contain alphanumeric characters, exclamation marks, periods, underscores and hyphens"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_dps_shared_access_policies : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -47,6 +55,21 @@ EOT
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_dps_shared_access_policies : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_dps_shared_access_policies : (
+        can(regex("^[0-9a-zA-Z-]{1,}$", v.iothub_dps_name))
+      )
+    ])
+    error_message = "[from validate.IoTHubName: must match ^[0-9a-zA-Z-]{1,}$]"
+  }
 }
 
