@@ -9,5 +9,15 @@ resource "azurerm_iothub_dps_shared_access_policy" "iothub_dps_shared_access_pol
   registration_read   = each.value.registration_read
   registration_write  = each.value.registration_write
   service_config      = each.value.service_config
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
